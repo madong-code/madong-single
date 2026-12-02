@@ -3,6 +3,7 @@ import CarbonIcons from '@iconify/json/json/carbon.json';
 import IcIcons from '@iconify/json/json/ic.json';
 import LogosIcons from '@iconify/json/json/logos.json';
 import LucideIcons from '@iconify/json/json/lucide.json';
+import RemixIcons from '@iconify/json/json/ri.json';
 
 import { addCollection } from '#/core/design/icons';
 
@@ -11,3 +12,4 @@ addCollection(LucideIcons);
 addCollection(CarbonIcons);
 addCollection(IcIcons as any);
 addCollection(LogosIcons as any);
+addCollection(RemixIcons);
