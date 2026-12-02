@@ -15,7 +15,7 @@
       "type": "模板类型"
     },
     "typeOptions": {
-      "system": "系统内",
+      "system": "站内消息",
       "sms": "短信",
       "email": "邮件",
       "webhook": "Webhook"
