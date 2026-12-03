@@ -74,6 +74,8 @@ export interface ThirdPartyRenderScene {
   name: string;
   builtin: 0 | 1;
   enabled: 0 | 1;
+  /** 是否允许该场景发起第三方绑定；后台新增场景默认开启 */
+  support_bind: 0 | 1;
   items: ThirdPartySceneItem[];
 }
 

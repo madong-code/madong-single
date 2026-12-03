@@ -109,6 +109,8 @@
     "pending": "待配置",
     "credentials_section": "凭据配置",
     "scene_basic": "场景信息",
+    "support_bind": "支持第三方绑定",
+    "bind_disabled": "绑定已关闭",
     "button_settings": "按钮与排序",
     "preview_help": "预览仅展示已启用且可见的按钮，并按排序值升序排列。"
   },

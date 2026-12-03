@@ -168,6 +168,7 @@ function openNewScene() {
     name: $t('web.site.third_party.new_scene'),
     builtin: 0,
     enabled: 1,
+    support_bind: 1,
     items: clone(preset).map((item) => ({ ...item, sort: item.sort + 1 })),
   };
   sceneDrawerVisible.value = true;
@@ -256,6 +257,7 @@ function buildPayload() {
     renderScenes[scene.code] = {
       name: scene.name,
       enabled: scene.enabled,
+      support_bind: scene.support_bind ?? 1,
       items: Object.fromEntries(
         scene.items.map((item) => {
           const platform = config.value.platforms.find((entry) => entry.platform === item.platform);
@@ -480,6 +482,9 @@ onMounted(loadConfig);
                   <ElTag v-if="!scene.enabled" type="info" size="small" effect="plain">
                     {{ $t('web.site.third_party.disabled') }}
                   </ElTag>
+                  <ElTag v-if="scene.support_bind === 0" type="warning" size="small" effect="plain">
+                    {{ $t('web.site.third_party.bind_disabled') }}
+                  </ElTag>
                 </div>
                 <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                   <code class="rounded bg-muted px-1.5 py-0.5">{{ scene.code }}</code>
@@ -700,6 +705,16 @@ onMounted(loadConfig);
                 </ElFormItem>
                 <ElFormItem :label="$t('web.site.third_party.enabled_status')">
                   <ElRadioGroup v-model="sceneDraft.enabled">
+                    <ElRadioButton :value="1">
+                      {{ $t('web.site.third_party.enabled') }}
+                    </ElRadioButton>
+                    <ElRadioButton :value="0">
+                      {{ $t('web.site.third_party.disabled') }}
+                    </ElRadioButton>
+                  </ElRadioGroup>
+                </ElFormItem>
+                <ElFormItem :label="$t('web.site.third_party.support_bind')">
+                  <ElRadioGroup v-model="sceneDraft.support_bind">
                     <ElRadioButton :value="1">
                       {{ $t('web.site.third_party.enabled') }}
                     </ElRadioButton>

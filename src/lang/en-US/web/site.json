@@ -109,6 +109,8 @@
     "pending": "Not configured",
     "credentials_section": "Credentials",
     "scene_basic": "Scene details",
+    "support_bind": "Support third-party binding",
+    "bind_disabled": "Binding disabled",
     "button_settings": "Buttons & sorting",
     "preview_help": "The preview shows only enabled and visible buttons, ordered by sort value."
   },
