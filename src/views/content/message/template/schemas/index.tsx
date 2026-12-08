@@ -82,6 +82,7 @@ export const useCrudSchema = (): CrudSchema => {
         field: 'type',
         title: $t(`${ns}.form.type`),
         width: 130,
+        align: 'left',
         cellRender: {
           name: 'CellDictTag',
           attrs: { code: DictEnum.MSG_TEMPLATE_TYPE },
