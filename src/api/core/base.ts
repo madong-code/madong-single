@@ -31,7 +31,7 @@ function BaseService<_T = Record<string, any>>(options: BaseApiOptions) {
 
   // 解析最终请求地址：传入 path 则以其为准，否则按 baseUrl 拼接
   function resolve(path?: string, suffix = ''): string {
-    return path ? path : `${baseUrl}${suffix}`;
+    return path || `${baseUrl}${suffix}`;
   }
 
   return {
@@ -45,7 +45,7 @@ function BaseService<_T = Record<string, any>>(options: BaseApiOptions) {
 
     get(
       id: number | string,
-      extra?: { path?: string; params?: Record<string, any> },
+      extra?: { params?: Record<string, any>; path?: string },
     ): Promise<any> {
       checkMethod('get');
       return requestClient.get(resolve(extra?.path, `/${id}`), {
@@ -75,6 +75,18 @@ function BaseService<_T = Record<string, any>>(options: BaseApiOptions) {
             extractedParams,
           );
         }
+        // 兼容 rowKey 为 code 的字典类 CRUD（应用分类/属性等）：
+        // 编辑提交时整份表单作为 id 传入，没有 id 字段，需用 code 作为路径主键，
+        // 否则会落到 PUT baseUrl，后端无此路由并返回业务 404。
+        const code = (id as Record<string, any>).code;
+        if (code !== undefined && code !== null && String(code) !== '') {
+          const data = { ...(id as Record<string, any>) };
+          delete data.code;
+          return requestClient.put(
+            `${baseUrl}/${encodeURIComponent(String(code))}`,
+            data,
+          );
+        }
         return requestClient.put(baseUrl, id);
       }
       // 支持 update({ path, data }) 形式指向特殊端点
@@ -87,8 +99,8 @@ function BaseService<_T = Record<string, any>>(options: BaseApiOptions) {
 
     remove(
       ids:
-        | (string | number)[]
-        | { ids?: (string | number)[]; [key: string]: any },
+        | (number | string)[]
+        | { [key: string]: any; ids?: (number | string)[] },
       extra: { key?: string } = {},
     ): Promise<any> {
       checkMethod('remove');
