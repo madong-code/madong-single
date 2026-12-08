@@ -182,6 +182,9 @@ async function openTestDialog() {
 }
 
 async function handleTest() {
+  ElMessage.closeAll();
+  testResult.value = '';
+
   const mobile = testTarget.value.trim();
   if (!/^1[3-9]\d{9}$/.test(mobile)) {
     ElMessage.warning($t('system.config.sms.test_please_mobile'));

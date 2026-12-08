@@ -176,6 +176,9 @@ async function openTestDialog() {
 async function handleTest() {
   if (testing.value) return;
 
+  ElMessage.closeAll();
+  testResult.value = '';
+
   const email = normalizeEmail(testTarget.value);
   if (!email) {
     ElMessage.closeAll();
