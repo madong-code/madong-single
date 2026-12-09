@@ -575,10 +575,9 @@ watch(searchKeyword, () => {
             </span>
           </div>
           <div
-            class="mt-5 whitespace-pre-wrap text-sm leading-6 text-foreground/90"
-          >
-            {{ detailItem.content || $t('content.message.notify.detail.empty') }}
-          </div>
+            class="mt-5 text-sm leading-6 text-foreground/90 [&_a]:text-primary [&_a]:underline"
+            v-html="detailItem.content || $t('content.message.notify.detail.empty')"
+          ></div>
         </div>
         <div
           v-if="detailCanNavigate"

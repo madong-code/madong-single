@@ -27,3 +27,71 @@ export interface WebSiteConfig {
   tongji_enabled: boolean;
   tongji_key: string;
 }
+
+/** 第三方登录平台配置（密钥字段永远为空，仅用 has_* 标记是否已配置） */
+export interface ThirdPartyPlatformConfig {
+  key: string;
+  platform: number;
+  name: string;
+  enabled: 0 | 1;
+  app_id: string;
+  app_secret: string;
+  redirect_uri: string;
+  /** 前台展示标题 */
+  title: string;
+  /** Iconify 图标名 */
+  icon: string;
+  /** 按钮颜色 */
+  color: string;
+  /** 排序值，越小越靠前 */
+  sort: number;
+  /** 0=隐藏，1=展示，2=仅微信浏览器 */
+  web_display: 0 | 1 | 2;
+  token: string;
+  aes_key: string;
+  has_app_secret: boolean;
+  has_token: boolean;
+  has_aes_key: boolean;
+  is_default: boolean;
+}
+
+/** 展示场景中的单个按钮渲染项 */
+export interface ThirdPartySceneItem {
+  platform: number;
+  name: string;
+  enabled: 0 | 1;
+  title: string;
+  icon: string;
+  color: string;
+  sort: number;
+  /** 0=隐藏，1=展示，2=仅微信浏览器 */
+  visible: 0 | 1 | 2;
+}
+
+/** 展示场景 */
+export interface ThirdPartyRenderScene {
+  code: string;
+  name: string;
+  builtin: 0 | 1;
+  enabled: 0 | 1;
+  /** 是否允许该场景发起第三方绑定；后台新增场景默认开启 */
+  support_bind: 0 | 1;
+  items: ThirdPartySceneItem[];
+}
+
+/** 第三方登录配置详情 */
+export interface ThirdPartyConfig {
+  global_enabled: 0 | 1;
+  register_verify_method: 'email' | 'mobile';
+  platforms: ThirdPartyPlatformConfig[];
+  render_scenes: ThirdPartyRenderScene[];
+}
+
+/** 第三方登录配置保存载荷；平台键为 qq/wechat/weibo/douyin/wechat_oa/weapp/gitee/github */
+export interface ThirdPartyConfigSavePayload {
+  global_enabled?: 0 | 1;
+  register_verify_method?: 'email' | 'mobile';
+  platforms?: Record<string, Partial<ThirdPartyPlatformConfig>>;
+  render_scenes?: Record<string, Partial<ThirdPartyRenderScene> & { items?: Record<string, Partial<ThirdPartySceneItem>> }>;
+  reset?: string[];
+}

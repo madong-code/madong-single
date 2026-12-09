@@ -22,6 +22,12 @@ export const ConfigService = {
   save(data: Record<string, any>) {
     return requestClient.post(baseUrl, data);
   },
+  testEmail(email: string, template = '') {
+    return requestClient.post(`${baseUrl}/test/email`, { email, template }, { timeout: 30_000 });
+  },
+  testSms(mobile: string, template = '') {
+    return requestClient.post(`${baseUrl}/test/sms`, { mobile, template }, { timeout: 30_000 });
+  },
   delete(code: string) {
     return requestClient.delete(`${baseUrl}/${code}`);
   },

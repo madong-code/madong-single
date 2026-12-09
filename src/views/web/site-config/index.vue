@@ -13,13 +13,15 @@
 import { ref } from 'vue';
 
 import { ElIcon, ElTabPane, ElTabs } from 'element-plus';
-import { ChartColumn, FileText, Settings } from 'lucide-vue-next';
+import { ChartColumn, FileText, KeyRound, Settings } from 'lucide-vue-next';
+
+import { Page } from '#/components/page';
+import { $t } from '#/locales';
 
 import FooterForm from './components/footer-form.vue';
 import SiteForm from './components/site-form.vue';
+import ThirdPartyForm from './components/third-party-form.vue';
 import TongjiForm from './components/tongji-form.vue';
-import { Page } from '#/components/page';
-import { $t } from '#/locales';
 
 defineOptions({ name: 'WebSiteConfig' });
 
@@ -44,16 +46,22 @@ const settingList = [
     key: 'tongji',
     name: $t('web.site.tabs.tongji'),
   },
+  {
+    component: ThirdPartyForm,
+    icon: KeyRound,
+    key: 'third-party',
+    name: $t('web.site.tabs.third_party'),
+  },
 ];
 </script>
 
 <template>
-  <Page auto-content-height content-class="bg-card p-7">
-    <!-- content-class：整页统一底色（浅色主题为白底、暗色主题为卡片色）+ 统一内边距。
+  <Page class="bg-card" content-class="p-4 md:p-6">
+    <!-- content-class：与系统设置/上传配置保持一致，由最外层布局承接滚动，避免内层双滚动条。
          注意：template 根节点前禁止放置任何注释——DEV 模式注释会被保留为节点，导致组件变成
          多根（Fragment 根），破坏布局 Transition mode="out-in" 的 afterLeave 钩子链，
          引起其他标签页白屏（仅 DEV 复现，生产构建会剥离注释） -->
-    <div v-loading="false" class="site-config flex h-full min-h-0 flex-col">
+    <div class="min-w-0">
       <ElTabs v-model="activeTab" class="site-config__tabs">
         <ElTabPane v-for="item in settingList" :key="item.key" :name="item.key">
           <template #label>
@@ -71,13 +79,6 @@ const settingList = [
 </template>
 
 <style scoped>
-.site-config__tabs {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
-
 .site-config__tabs :deep(.el-tabs__header) {
   margin-bottom: 12px;
 }
@@ -89,12 +90,6 @@ const settingList = [
 
 .site-config__tabs :deep(.el-tabs__item) {
   font-weight: 500;
-}
-
-.site-config__tabs :deep(.el-tabs__content) {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 .tab-label {

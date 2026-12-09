@@ -1,11 +1,24 @@
 import type { CrudSchema } from '#/components/crud/components/types';
 
+import { h } from 'vue';
+
 import { TemplateService } from '#/api/content/message/template';
 import { requestClient } from '#/api/request';
 import { DictEnum } from '#/enums';
 import { $t } from '#/locales';
 
 const ns = 'content.message.template';
+
+function sourceLabel(source = 'user'): string {
+  if (source === 'user') return $t(`${ns}.table.sourceOptions.user`);
+  if (source === 'system') return $t(`${ns}.table.sourceOptions.system`);
+  if (source.startsWith('plugin:')) {
+    const label = $t(`${ns}.table.sourceOptions.plugin`);
+    const plugin = source.slice(7);
+    return plugin ? `${label}（${plugin}）` : label;
+  }
+  return source;
+}
 
 export const useCrudSchema = (): CrudSchema => {
   return {
@@ -49,6 +62,18 @@ export const useCrudSchema = (): CrudSchema => {
             clearable: true,
           },
         },
+        {
+          component: 'Input',
+          fieldName: 'EQ_key',
+          label: $t(`${ns}.form.key`),
+          componentProps: { clearable: true },
+        },
+        {
+          component: 'Input',
+          fieldName: 'EQ_source',
+          label: $t(`${ns}.form.source`),
+          componentProps: { clearable: true },
+        },
       ],
     },
     columns: [
@@ -57,8 +82,26 @@ export const useCrudSchema = (): CrudSchema => {
         field: 'type',
         title: $t(`${ns}.form.type`),
         width: 130,
-        viewComponent: 'ApiDict',
-        viewComponentProps: { code: DictEnum.MSG_TEMPLATE_TYPE },
+        align: 'left',
+        cellRender: {
+          name: 'CellDictTag',
+          attrs: { code: DictEnum.MSG_TEMPLATE_TYPE },
+        },
+      },
+      {
+        field: 'key',
+        title: $t(`${ns}.form.key`),
+        minWidth: 160,
+        align: 'left',
+      },
+      {
+        field: 'source',
+        title: $t(`${ns}.form.source`),
+        width: 150,
+        align: 'left',
+        slots: {
+          default: ({ row }: { row: any }) => sourceLabel(row?.source ?? undefined),
+        },
       },
       {
         field: 'title',
@@ -73,6 +116,21 @@ export const useCrudSchema = (): CrudSchema => {
         cellRender: {
           name: 'CellDictTag',
           attrs: { code: DictEnum.SYS_ENABLED_STATUS },
+        },
+      },
+      {
+        field: 'is_modified',
+        title: $t(`${ns}.table.columns.is_modified`),
+        width: 100,
+        slots: {
+          default: ({ row }: { row: any }) =>
+            row?.is_modified === 1
+              ? h(
+                  'span',
+                  { class: 'text-orange-500' },
+                  $t(`${ns}.table.modified`),
+                )
+              : null,
         },
       },
       {
@@ -104,6 +162,21 @@ export const useCrudSchema = (): CrudSchema => {
         formatter: 'formatDateTime',
       },
     ],
+    tableActions: [
+      {
+        key: 'restoreSeed',
+        label: $t(`${ns}.table.restore`),
+        type: 'warning',
+        link: true,
+        auth: 'message:template:update',
+        ifShow: (_action: any, record: any) =>
+          record?.is_modified === 1 && record?.source !== 'user',
+        onClick: async (_e: any, record: any) => {
+          await TemplateService.restore(record.id);
+          window.location.reload();
+        },
+      },
+    ],
     formDialog: {
       enabled: true,
       dialogType: 'drawer',
@@ -111,6 +184,10 @@ export const useCrudSchema = (): CrudSchema => {
       width: 'w-[50%]',
       wrapperClass: 'grid-cols-2',
       commonConfig: { labelWidth: 120, labelAlign: 'right' },
+      transformFormValues: (values: any) => {
+        if (values?.type === 'sms') return values;
+        return { ...values, template_id: null };
+      },
       schema: [
         {
           fieldName: 'id',
@@ -118,6 +195,56 @@ export const useCrudSchema = (): CrudSchema => {
           dependencies: {
             triggerFields: ['id'],
             show: false,
+          },
+        },
+        {
+          fieldName: 'source',
+          label: $t(`${ns}.form.source`),
+          component: 'ApiSelect',
+          defaultValue: 'user',
+          formItemClass: 'col-span-2',
+          componentProps: {
+            disabled: true,
+            labelField: 'label',
+            valueField: 'value',
+            options: [
+              { label: sourceLabel('user'), value: 'user' },
+              { label: sourceLabel('system'), value: 'system' },
+            ],
+            api: async () => {
+              const registered = await TemplateService.registered();
+              const sources = new Set(['system', 'user']);
+              registered.forEach((item) => {
+                if (item.source) sources.add(item.source);
+              });
+              return [...sources].map((source) => ({
+                label: sourceLabel(source),
+                value: source,
+              }));
+            },
+          },
+        },
+        {
+          fieldName: 'key',
+          label: $t(`${ns}.form.key`),
+          component: 'Input',
+          rules: 'required',
+          formItemClass: 'col-span-2',
+          dependencies: {
+            triggerFields: ['source'],
+            disabled: (values: any) =>
+              !!values?.source && values.source !== 'user',
+          },
+        },
+        {
+          fieldName: 'is_modified',
+          label: $t(`${ns}.form.is_modified`),
+          component: 'Input',
+          componentProps: { disabled: true },
+          dependencies: {
+            triggerFields: ['source'],
+            show: (form: any) =>
+              !!form?.source && form.source !== 'user',
           },
         },
         {
@@ -130,12 +257,21 @@ export const useCrudSchema = (): CrudSchema => {
           componentProps: {
             code: DictEnum.MSG_TEMPLATE_TYPE,
           },
+          dependencies: {
+            triggerFields: ['source'],
+            disabled: (values: any) =>
+              !!values?.source && values.source !== 'user',
+          },
         },
         {
           fieldName: 'template_id',
           label: $t(`${ns}.form.template_id`),
           component: 'Input',
           formItemClass: 'col-span-2',
+          dependencies: {
+            triggerFields: ['type'],
+            show: (values: any) => values.type === 'sms',
+          },
         },
         {
           fieldName: 'title',
@@ -146,9 +282,43 @@ export const useCrudSchema = (): CrudSchema => {
         {
           fieldName: 'content_template',
           label: $t(`${ns}.form.content_template`),
-          component: 'Textarea',
-          componentProps: { rows: 5 },
+          component: 'Editor',
+          componentProps: {
+            mode: 'simple',
+            height: '320px',
+            previewable: false,
+            toolbarKeys: [
+              'undo',
+              'redo',
+              'bold',
+              'italic',
+              'bulletedList',
+              'numberedList',
+              'blockquote',
+              'code',
+              'link',
+            ],
+          },
           formItemClass: 'col-span-2',
+          dependencies: {
+            triggerFields: ['type'],
+            show: (values: any) =>
+              values.type === 'system' || values.type === 'email',
+          },
+        },
+        {
+          fieldName: 'payload_template',
+          label: $t(`${ns}.form.payload_template`),
+          component: 'Textarea',
+          componentProps: {
+            rows: 5,
+            placeholder: $t(`${ns}.form.payload_template_placeholder`),
+          },
+          formItemClass: 'col-span-2',
+          dependencies: {
+            triggerFields: ['type'],
+            show: (form: any) => form.type === 'webhook',
+          },
         },
         {
           fieldName: 'button_template',
@@ -178,6 +348,10 @@ export const useCrudSchema = (): CrudSchema => {
           label: $t(`${ns}.form.webhook_url`),
           component: 'Input',
           formItemClass: 'col-span-2',
+          dependencies: {
+            triggerFields: ['type'],
+            show: (values: any) => values.type === 'webhook',
+          },
         },
         {
           fieldName: 'enabled',
