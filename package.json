@@ -37,7 +37,7 @@
     "lint": "vsh lint",
     "postinstall": "pnpm -r run stub --if-present",
     "preinstall": "npx only-allow pnpm",
-    "prepare": "is-ci || pnpm exec lefthook install",
+    "prepare": "is-ci || pnpm exec lefthook install || exit 0",
     "preview": "vite preview",
     "test:unit": "vitest run --dom",
     "typecheck": "vue-tsc --noEmit --skipLibCheck"
