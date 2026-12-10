@@ -1,3 +1,4 @@
+import { existsSync, readFileSync, statSync, unlinkSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 import ElementPlus from 'unplugin-element-plus/vite';
@@ -6,6 +7,40 @@ import { loadEnv } from 'vite';
 
 import { defineConfig } from './build/vite';
 import { viteVisualFormElementPlusPlugin } from './build/vite/plugins/visual-form';
+
+const DEV_WATCH_PAUSE_FILE =
+  process.env.MADONG_DEV_WATCH_PAUSE_FILE ||
+  fileURLToPath(
+    new URL('node_modules/.cache/madong/dev-watch-paused', import.meta.url),
+  );
+
+const WATCH_PAUSE_TTL_MS = 3 * 60 * 1000;
+
+/** 哨兵有效才暂停；进程异常退出留下的过期哨兵会被清理，避免长期不监听 */
+function isWatchPaused(): boolean {
+  if (!existsSync(DEV_WATCH_PAUSE_FILE)) return false;
+  let fresh = false;
+  try {
+    fresh = Date.now() - statSync(DEV_WATCH_PAUSE_FILE).mtimeMs < 10_000;
+    const raw = readFileSync(DEV_WATCH_PAUSE_FILE, 'utf8').trim();
+    if (raw.startsWith('{')) {
+      const info = JSON.parse(raw) as { expires_at?: number };
+      if (typeof info.expires_at === 'number' && info.expires_at * 1000 > Date.now()) return true;
+    } else if (/^\d+$/.test(raw)) {
+      if (Date.now() - statSync(DEV_WATCH_PAUSE_FILE).mtimeMs < WATCH_PAUSE_TTL_MS) return true;
+    } else if (fresh) {
+      return true;
+    }
+  } catch {
+    if (fresh) return true;
+  }
+  try {
+    unlinkSync(DEV_WATCH_PAUSE_FILE);
+  } catch {
+    // 清理失败下次事件仍会重试
+  }
+  return false;
+}
 
 const ELEMENT_PLUS_STYLE_DEPS = [
   'button',
@@ -87,6 +122,19 @@ export default defineConfig(async (config) => {
     application: {},
     vite: {
       plugins: [
+        {
+          name: 'madong-dev-watch-pause',
+          configureServer(server) {
+            const watcher = server.watcher as any;
+            if (!watcher || watcher.__madongWatchPausePatched) return;
+            const emit = watcher.emit.bind(watcher);
+            watcher.emit = function (event: string, ...args: any[]) {
+              if (isWatchPaused()) return false;
+              return emit(event, ...args);
+            };
+            watcher.__madongWatchPausePatched = true;
+          },
+        },
         viteVisualFormElementPlusPlugin({
           umdPath: VISUAL_FORM_UMD_PATH,
         }),
