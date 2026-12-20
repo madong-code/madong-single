@@ -129,11 +129,29 @@ function convertRoutes(
   layoutMap: ComponentRecordType,
   pageMap: ComponentRecordType,
 ): RouteRecordRaw[] {
+  const usedNames = new Map<string, string>();
   return mapTree(routes, (node) => {
     const route = node as unknown as RouteRecordRaw;
-    const { component, name } = node;
+    const { component } = node;
+    let { name } = node;
 
-    if (!name) {
+    if (name) {
+      // 后端菜单 code 同时用作权限码，多个菜单可共享同一权限码（如 iot 设备列表/分组）；
+      // Vue Router 按 name 去重会覆盖同名路由，这里对同 name 不同 path 的路由追加路径后缀。
+      const routePath = String(route.path ?? '');
+      const existingPath = usedNames.get(String(name));
+      if (existingPath !== undefined && existingPath !== routePath) {
+        let uniqueName = `${String(name)}@${routePath}`;
+        let seq = 2;
+        while (usedNames.has(uniqueName)) {
+          uniqueName = `${String(name)}@${routePath}#${seq}`;
+          seq += 1;
+        }
+        name = uniqueName;
+        route.name = uniqueName;
+      }
+      usedNames.set(String(name), routePath);
+    } else {
       console.error('[RouteGenerator] Route name is required', route);
     }
 
