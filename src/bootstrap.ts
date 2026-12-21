@@ -60,6 +60,12 @@ async function bootstrap(namespace: string) {
   // 安装权限指令
   registerAccessDirective(app);
 
+  // 扫描插件右上角入口（import.meta.glob 扫描 plugin/**/header-entries.ts）
+  const { scanHeaderEntries } = await import(
+    '#/core/layouts/header-entry'
+  );
+  scanHeaderEntries();
+
   // 初始化 tippy
   const { initTippy } = await import('#/core/ui/common/components/tippy');
   initTippy(app);

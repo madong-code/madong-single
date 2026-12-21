@@ -1,0 +1,95 @@
+<script setup lang="ts">
+import { markRaw, type Component } from 'vue';
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  VbenIcon,
+  VbenIconButton,
+} from '#/core/ui/primitives';
+
+import { headerEntryRegistry } from './registry';
+import type { HeaderEntry } from './types';
+
+const entries = headerEntryRegistry.getVisibleEntries();
+
+function resolveIcon(icon?: string | Component): string | Component | undefined {
+  if (!icon) return undefined;
+  return typeof icon === 'string' ? icon : markRaw(icon);
+}
+
+function renderBadge(entry: HeaderEntry): number | boolean {
+  const badge = entry.button?.badge;
+  if (typeof badge === 'function') return badge();
+  return false;
+}
+
+function badgeLabel(b: number): string {
+  return b > 99 ? '99+' : String(b);
+}
+</script>
+
+<template>
+  <template v-for="entry in entries" :key="entry.id">
+    <!-- button 模式 -->
+    <VbenIconButton
+      v-if="entry.renderAs === 'button' && entry.button"
+      :title="entry.button.title"
+      :class="['relative mr-1', entry.button.class]"
+      @click="entry.button.onClick?.()"
+    >
+      <VbenIcon v-if="resolveIcon(entry.button.icon)" :icon="resolveIcon(entry.button.icon)" />
+      <!-- 红点 -->
+      <span
+        v-if="renderBadge(entry) === true"
+        class="absolute right-1 top-1 size-2 rounded-full bg-red-500"
+      />
+      <!-- 数字 -->
+      <span
+        v-else-if="typeof renderBadge(entry) === 'number' && (renderBadge(entry) as number) > 0"
+        class="absolute -right-0.5 -top-0.5 flex size-[14px] items-center justify-center rounded-full bg-red-500 text-[10px] font-medium text-white"
+      >
+        {{ badgeLabel(renderBadge(entry) as number) }}
+      </span>
+    </VbenIconButton>
+
+    <!-- dropdown 模式 -->
+    <DropdownMenu v-else-if="entry.renderAs === 'dropdown' && entry.dropdown">
+      <DropdownMenuTrigger as-child>
+        <VbenIconButton class="mr-1" :title="entry.dropdown.title">
+          <VbenIcon
+            v-if="resolveIcon(entry.dropdown.icon)"
+            :icon="resolveIcon(entry.dropdown.icon)"
+          />
+        </VbenIconButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <template v-for="item in entry.dropdown.items" :key="item.key">
+          <DropdownMenuSeparator v-if="item.divided" />
+          <DropdownMenuItem
+            v-else
+            :disabled="item.disabled"
+            @select="item.onClick?.()"
+          >
+            <VbenIcon
+              v-if="resolveIcon(item.icon)"
+              class="mr-2 size-4"
+              :icon="resolveIcon(item.icon)"
+            />
+            {{ item.label }}
+          </DropdownMenuItem>
+        </template>
+      </DropdownMenuContent>
+    </DropdownMenu>
+
+    <!-- component 模式 -->
+    <component
+      v-else-if="entry.renderAs === 'component' && entry.component"
+      :is="entry.component.is"
+      v-bind="entry.component.props ?? {}"
+    />
+  </template>
+</template>
