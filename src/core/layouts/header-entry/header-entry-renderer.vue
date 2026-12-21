@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { markRaw, type Component } from 'vue';
+import { useRouter } from 'vue-router';
 
 import {
   DropdownMenu,
@@ -14,6 +15,7 @@ import {
 import { headerEntryRegistry } from './registry';
 import type { HeaderEntry } from './types';
 
+const router = useRouter();
 const entries = headerEntryRegistry.getVisibleEntries();
 
 function resolveIcon(icon?: string | Component): string | Component | undefined {
@@ -39,7 +41,7 @@ function badgeLabel(b: number): string {
       v-if="entry.renderAs === 'button' && entry.button"
       :title="entry.button.title"
       :class="['relative mr-1', entry.button.class]"
-      @click="entry.button.onClick?.()"
+      @click="entry.button.onClick?.(router)"
     >
       <VbenIcon v-if="resolveIcon(entry.button.icon)" :icon="resolveIcon(entry.button.icon)" />
       <!-- 红点 -->
@@ -72,7 +74,7 @@ function badgeLabel(b: number): string {
           <DropdownMenuItem
             v-else
             :disabled="item.disabled"
-            @select="item.onClick?.()"
+            @select="item.onClick?.(router)"
           >
             <VbenIcon
               v-if="resolveIcon(item.icon)"
