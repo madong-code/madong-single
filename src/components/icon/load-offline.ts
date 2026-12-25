@@ -1,21 +1,34 @@
-import AntDesignIcons from './ant-design.json';
+import AntDesignIcons from '@iconify/json/json/ant-design.json';
+import CarbonIcons from '@iconify/json/json/carbon.json';
+import IcIcons from '@iconify/json/json/ic.json';
+import LogosIcons from '@iconify/json/json/logos.json';
+import LucideIcons from '@iconify/json/json/lucide.json';
+import RemixIcons from '@iconify/json/json/ri.json';
+
+import ExtraCollections from './extra-collections.json';
 
 import { addCollection } from '#/core/design/icons';
 
 /**
- * 离线图标集合（子集化）
+ * 离线图标集合（全量注册）
  *
- * 原方案：@iconify/json 全量导入 ant-design (680KB)、lucide (544KB)、carbon (1.2MB)、
- * ic (4.3MB)、logos (7.2MB)、ri (1.1MB) → build 后 load-offline chunk 膨胀到 15MB。
+ * 运行时图标不只来自前端模板静态代码，还大量来自后端菜单种子与数据库：
+ * ant-design / lucide / ri / mdi / ep 等前缀均在实际使用。
+ * 早期子集化仅保留 34 个 ant-design 图标，导致其余图标在公网图标 API
+ * 不可达时全部渲染为空白，因此恢复 @iconify/json 全量集合离线注册。
  *
- * 优化后：
- *   1. ant-design：从全量 830 图标 → 业务实际使用的 34 个（20KB）
- *   2. lucide/carbon/ic/logos/ri：业务零使用，从离线包移除
- *
- * 运行时 Icon 组件渲染逻辑：
- *   - 离线包中已注册的图标 → 直接用 addCollection 缓存的 svg path 渲染（零网络）
- *   - 未注册的 → 自动 fetch https://api.iconify.design/{prefix}/{name}.svg 动态加载
- *
- * icon-picker 列表来自 api.iconify.design CDN，本身就是在线逻辑，不受离线包影响。
+ * 代价：load-offline chunk 约 15MB（换取离线环境下图标零空白）。
+ * extra-collections.json 仅补充 6 个全量集合之外的少量实际使用图标，
+ * 避免为个别图标引入 mdi(3.4MB) / arcticons(12MB) 等超大集合。
+ * 未注册的图标仍会自动 fetch https://api.iconify.design/{prefix}/{name}.svg。
  */
 addCollection(AntDesignIcons);
+addCollection(LucideIcons);
+addCollection(CarbonIcons);
+addCollection(IcIcons as any);
+addCollection(LogosIcons as any);
+addCollection(RemixIcons);
+
+for (const collection of ExtraCollections) {
+  addCollection(collection as any);
+}

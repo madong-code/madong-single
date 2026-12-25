@@ -7,6 +7,10 @@ import { preferences, usePreferences } from '#/core/preferences';
 import { useAccessStore } from '#/core/stores';
 import { VbenFullScreen, VbenIconButton } from '#/core/ui/primitives';
 
+import type { HeaderEntry } from '../../header-entry/types';
+
+import HeaderEntryRenderer from '../../header-entry/header-entry-renderer.vue';
+import { headerEntryRegistry } from '../../header-entry/registry';
 import {
   GlobalSearch,
   LanguageToggle,
@@ -42,7 +46,9 @@ const { refresh } = useRefresh();
 /**
  * 插槽列表类型
  */
-type SlotItem = { index: number; name: string };
+type SlotItem = { index: number; name: string; entry?: HeaderEntry };
+
+const pluginEntries = headerEntryRegistry.getVisibleEntries();
 
 const rightSlots = computed(() => {
   const list: Array<SlotItem> = [];
@@ -103,6 +109,14 @@ const rightSlots = computed(() => {
       list.push({ index, name: key });
     }
   });
+  // 插件入口按 order 与内置控件统一排序，不再受固定槽位索引限制
+  for (const entry of pluginEntries.value) {
+    list.push({
+      index: entry.order ?? 500,
+      name: `header-entry:${entry.id}`,
+      entry,
+    });
+  }
   // 最后追加用户下拉框，若是索引值超过1000时则固定在1000（适配用户按钮不在最后的场景）
   const userDropdownIndex = Math.min(1000, nextIndex(list));
   list.push({ index: userDropdownIndex, name: 'user-dropdown' });
@@ -178,7 +192,8 @@ function clearPreferencesAndLogout() {
   </div>
   <div class="flex h-full min-w-0 shrink-0 items-center">
     <template v-for="slot in rightSlots" :key="slot.name">
-      <slot :name="slot.name">
+      <HeaderEntryRenderer v-if="slot.entry" :entry="slot.entry" />
+      <slot v-else :name="slot.name">
         <template v-if="slot.name === 'global-search'">
           <GlobalSearch
             :enable-shortcut-key="globalSearchShortcutKey"

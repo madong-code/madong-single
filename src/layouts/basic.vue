@@ -12,7 +12,6 @@ import { openWindow } from '#/core/shared';
 
 import { Bell, FileText, TerminalSquare } from 'lucide-vue-next';
 
-import HeaderEntryRenderer from '#/core/layouts/header-entry/header-entry-renderer.vue';
 import TenantSwitchModal from '#/components/tenant-switch/tenant-switch-modal.vue';
 import { $t } from '#/locales';
 import { useAuthStore, useNotifyStore, useTerminalStore } from '#/store';
@@ -226,11 +225,6 @@ watch(
         <FileText class="size-[18px] text-foreground" />
       </div>
       <NotepadDrawer ref="notepadDrawerRef" />
-    </template>
-
-    <!-- 插件入口容器（固定 index 170，在所有业务 slot 之后、用户下拉之前） -->
-    <template #header-right-170>
-      <HeaderEntryRenderer />
     </template>
 
     <template #extra>

@@ -18,14 +18,12 @@ import '#/core/design/styles';
 
 import '#/core/design/styles/ele/index.css';
 
-(async () => {
-  // 加载离线图标
-  if ((import.meta as any).env.VITE_APP_ICON_OFFLINE === 'true') {
+async function bootstrap(namespace: string) {
+  // 加载离线图标：必须在挂载应用前完成，避免首屏图标过早发起公网请求
+  if (import.meta.env.VITE_APP_ICON_OFFLINE === 'true') {
     await import('#/components/icon/load-offline');
   }
-})();
 
-async function bootstrap(namespace: string) {
   // 初始化组件适配器
   await initComponentAdapter();
 
@@ -61,10 +59,8 @@ async function bootstrap(namespace: string) {
   registerAccessDirective(app);
 
   // 扫描插件右上角入口（import.meta.glob 扫描 plugin/**/header-entries.ts）
-  const { scanHeaderEntries } = await import(
-    '#/core/layouts/header-entry'
-  );
-  scanHeaderEntries();
+  const { scanHeaderEntries } = await import('#/core/layouts/header-entry');
+  await scanHeaderEntries();
 
   // 初始化 tippy
   const { initTippy } = await import('#/core/ui/common/components/tippy');

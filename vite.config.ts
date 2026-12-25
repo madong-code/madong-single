@@ -6,6 +6,7 @@ import ElementPlus from 'unplugin-element-plus/vite';
 import { loadEnv } from 'vite';
 
 import { defineConfig } from './build/vite';
+import { madongHeaderEntriesPlugin } from './build/vite/plugins/header-entries';
 import { viteVisualFormElementPlusPlugin } from './build/vite/plugins/visual-form';
 
 const DEV_WATCH_PAUSE_FILE =
@@ -25,9 +26,17 @@ function isWatchPaused(): boolean {
     const raw = readFileSync(DEV_WATCH_PAUSE_FILE, 'utf8').trim();
     if (raw.startsWith('{')) {
       const info = JSON.parse(raw) as { expires_at?: number };
-      if (typeof info.expires_at === 'number' && info.expires_at * 1000 > Date.now()) return true;
+      if (
+        typeof info.expires_at === 'number' &&
+        info.expires_at * 1000 > Date.now()
+      )
+        return true;
     } else if (/^\d+$/.test(raw)) {
-      if (Date.now() - statSync(DEV_WATCH_PAUSE_FILE).mtimeMs < WATCH_PAUSE_TTL_MS) return true;
+      if (
+        Date.now() - statSync(DEV_WATCH_PAUSE_FILE).mtimeMs <
+        WATCH_PAUSE_TTL_MS
+      )
+        return true;
     } else if (fresh) {
       return true;
     }
@@ -122,6 +131,7 @@ export default defineConfig(async (config) => {
     application: {},
     vite: {
       plugins: [
+        madongHeaderEntriesPlugin(process.cwd()),
         {
           name: 'madong-dev-watch-pause',
           configureServer(server) {
