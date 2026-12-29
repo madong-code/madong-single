@@ -226,6 +226,7 @@ watch(
       </div>
       <NotepadDrawer ref="notepadDrawerRef" />
     </template>
+
     <template #extra>
       <AuthenticationLoginExpiredModal
         v-model:open="accessStore.loginExpired"
