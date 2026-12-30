@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue';
 
 import { ElButton, ElInput, ElMessage } from 'element-plus';
 
-import { MadongDemoService, type DemoNote } from '#/plugin/madong_demo/api/madong_demo';
+import { DemoService, type DemoNote } from '#/plugin/demo/api/demo';
 
 defineOptions({ name: 'MadongDemoNotes' });
 
@@ -15,7 +15,7 @@ const loading = ref(false);
 async function load() {
   loading.value = true;
   try {
-    notes.value = await MadongDemoService.listNotes();
+    notes.value = await DemoService.listNotes();
   } finally {
     loading.value = false;
   }
@@ -26,7 +26,7 @@ async function create() {
     ElMessage.warning('请输入便签标题');
     return;
   }
-  await MadongDemoService.createNote({
+  await DemoService.createNote({
     title: title.value.trim(),
     content: content.value,
   });

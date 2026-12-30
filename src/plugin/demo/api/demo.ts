@@ -8,7 +8,7 @@ export interface DemoNote {
   created_at?: number;
 }
 
-export const MadongDemoService = {
+export const DemoService = {
   listNotes: () => requestClient.get<DemoNote[]>('/demo/notes'),
   createNote: (data: { title: string; content: string }) =>
     requestClient.post<DemoNote>('/demo/notes', data),
