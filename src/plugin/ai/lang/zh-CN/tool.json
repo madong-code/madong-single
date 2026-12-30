@@ -1,0 +1,21 @@
+{
+  "mcp_section": "插件接入（MCP）",
+  "plugin_tools": "插件注册工具",
+  "builtin": "内置工具",
+  "risk_l0": "L0 只读",
+  "risk_l1": "L1 联网/检索",
+  "risk_l2": "L2 写操作",
+  "risk_l3": "L3 高危",
+  "risk": "风险",
+  "scenes": "适用场景",
+  "description": "说明",
+  "test": "工具测试",
+  "test_timeout": "测试超时",
+  "update_failed": "更新失败",
+  "surfaces": "投放端",
+  "test_failed": "测试失败",
+  "testing_running": "测试执行中…",
+  "test_title": "工具测试 · {name}",
+  "testing": "工具：{code}",
+  "testing_prefix": "工具："
+}

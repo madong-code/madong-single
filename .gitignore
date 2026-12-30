@@ -71,5 +71,7 @@ lib/**/*.bak
 login.yaml
 scripts/
 
-# 插件前端为插件包安装产物，源码统一在 backend/plugin/*/resource 维护
-src/plugin/*
+# 插件前端为插件包安装产物，源码统一在 backend/plugin/*/resource 维护。
+# 不能忽略 src/plugin/*：Vite 8 的 import.meta.glob 会跳过被 .gitignore 忽略的文件，
+# 导致生产构建缺少插件页面映射（后端菜单 component 找不到组件）。
+

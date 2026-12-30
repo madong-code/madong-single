@@ -1,0 +1,21 @@
+{
+  "mcp_section": "Plugin MCP integration",
+  "plugin_tools": "Plugin-registered tools",
+  "builtin": "Built-in tools",
+  "risk_l0": "L0 read-only",
+  "risk_l1": "L1 network/search",
+  "risk_l2": "L2 write",
+  "risk_l3": "L3 high risk",
+  "risk": "Risk",
+  "scenes": "Applicable scenes",
+  "description": "Description",
+  "test": "Tool test",
+  "test_timeout": "Test timeout",
+  "update_failed": "Update failed",
+  "surfaces": "Surfaces",
+  "test_failed": "Test failed",
+  "testing_running": "Testing…",
+  "test_title": "Tool test · {name}",
+  "testing": "Tool: {code}",
+  "testing_prefix": "Tool: "
+}

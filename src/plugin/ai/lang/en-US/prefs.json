@@ -1,0 +1,19 @@
+{
+  "light_desc": "Bright daytime interface",
+  "dark_desc": "Low-glare night interface",
+  "system_desc": "Follow the OS theme automatically",
+  "expanded_desc": "Show full navigation and conversation history",
+  "collapsed_desc": "Icons only to save content width",
+  "hidden_desc": "Collapsed by default; hover the floating capsule to expand",
+  "language": "Language",
+  "appearance": "Appearance",
+  "back_to_workbench": "Back to workspace",
+  "locked_hint": "Appearance and theme follow the admin framework; only sidebar mode is adjustable and saved locally.",
+  "theme_mode": "Theme mode",
+  "theme_locked": "Follows the admin framework theme; locked",
+  "follow_framework": "Follow framework",
+  "sidebar_mode": "Sidebar mode",
+  "sidebar_mode_hint": "Control how the AI assistant sidebar is displayed",
+  "icon_bar": "Icon bar",
+  "floating": "Floating"
+}

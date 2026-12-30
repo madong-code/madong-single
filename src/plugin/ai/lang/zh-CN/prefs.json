@@ -1,0 +1,19 @@
+{
+  "light_desc": "明亮清爽的日间界面",
+  "dark_desc": "低亮度护眼的夜间界面",
+  "system_desc": "随操作系统主题自动切换",
+  "expanded_desc": "完整显示导航与会话历史",
+  "collapsed_desc": "仅显示图标，节省内容区宽度",
+  "hidden_desc": "默认收起，顶部悬浮胶囊展开",
+  "language": "语言",
+  "appearance": "外观设置",
+  "back_to_workbench": "返回工作台",
+  "locked_hint": "外观与主题模式统一跟随后台框架，仅侧栏形态可调整，修改后即时生效并自动保存在本机。",
+  "theme_mode": "主题模式",
+  "theme_locked": "跟随后台框架主题，已锁定不可修改",
+  "follow_framework": "跟随框架",
+  "sidebar_mode": "侧栏形态",
+  "sidebar_mode_hint": "控制 AI 助手侧边栏的显示方式",
+  "icon_bar": "图标栏",
+  "floating": "悬浮"
+}
