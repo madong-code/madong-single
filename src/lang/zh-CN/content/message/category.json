@@ -14,6 +14,7 @@
   },
   "form": {
     "dialog_title": "消息分类",
+    "id": "ID",
     "name": "分类名称",
     "key": "分类标识",
     "icon": "图标",

@@ -139,6 +139,24 @@ const hasImageUpload = computed(() => !!props.imageUpload);
 const hasCustomUpload = computed(() => !!props.uploadConfig?.customUpload);
 
 // ========== 工具栏配置（参考 old/madong-vue） ==========
+// 工具栏键兼容映射：业务 schema 沿用 tiptap 的 'link' 键名，
+// wangEditor 5 实际注册的链接菜单 key 是 'insertLink'，未映射会抛
+// "Not found menu item factory by key 'link'"。
+const TOOLBAR_KEY_ALIASES: Record<string, string> = {
+  link: 'insertLink',
+};
+
+const normalizeToolbarKeys = (keys: string[]): string[] => {
+  const normalized: string[] = [];
+  for (const key of keys) {
+    const mapped = TOOLBAR_KEY_ALIASES[key] ?? key;
+    if (!normalized.includes(mapped)) {
+      normalized.push(mapped);
+    }
+  }
+  return normalized;
+};
+
 const toolbarConfig = computed((): Partial<IToolbarConfig> => {
   const config: Partial<IToolbarConfig> = {};
 
@@ -150,7 +168,7 @@ const toolbarConfig = computed((): Partial<IToolbarConfig> => {
       : defaultExclude;
 
   if (props.toolbarKeys && props.toolbarKeys.length > 0) {
-    config.toolbarKeys = props.toolbarKeys;
+    config.toolbarKeys = normalizeToolbarKeys(props.toolbarKeys);
   }
 
   // 将预览按钮追加到工具栏末尾（合并用户自定义 insertKeys）

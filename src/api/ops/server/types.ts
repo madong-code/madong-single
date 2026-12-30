@@ -2,7 +2,8 @@ export interface ServerInfo {
   cpu: CpuInfo;
   memory: MemoryInfo;
   disk: DiskInfo[];
-  php: PhpInfo;
+  environment: MonitorConfigItem[];
+  dynamic: MonitorConfigItem[];
 }
 
 export interface CpuInfo {
@@ -18,7 +19,8 @@ export interface MemoryInfo {
   total_memory: number;
   available_memory: number;
   used_memory: number;
-  php_memory_usage: number;
+  process_memory_usage?: number;
+  php_memory_usage?: number;
   memory_usage_rate: string;
 }
 
@@ -31,16 +33,8 @@ export interface DiskInfo {
   mounted_on: string;
 }
 
-export interface PhpInfo {
-  php_version: string;
-  os: string;
-  project_path: string;
-  memory_limit: string;
-  max_execution_time: string;
-  error_reporting: string;
-  display_errors: 'off' | 'on';
-  upload_max_filesize: string;
-  post_max_size: string;
-  extension_dir: string;
-  loaded_extensions: string;
+export interface MonitorConfigItem {
+  name: string;
+  value: string;
+  tags?: string[];
 }

@@ -1,4 +1,6 @@
-<script setup>
+<script setup lang="ts">
+import type { ServerInfo } from '#/api/ops/server/types';
+
 import { onMounted, ref } from 'vue';
 
 import {
@@ -15,11 +17,24 @@ import {
 import { ServerService } from '#/api/ops/server';
 
 // 响应式数据
-const serverData = ref({
-  cpu: {},
-  memory: {},
+const serverData = ref<ServerInfo>({
+  cpu: {
+    cpu_name: '',
+    physical_cores: '0',
+    logical_cores: '0',
+    cache_size_mb: 0,
+    cpu_usage_percentage: 0,
+    free_cpu_percentage: 0,
+  },
+  memory: {
+    total_memory: 0,
+    available_memory: 0,
+    used_memory: 0,
+    memory_usage_rate: '0.00',
+  },
   disk: [],
-  php: {},
+  environment: [],
+  dynamic: [],
 });
 
 // 自定义进度条颜色
@@ -29,7 +44,7 @@ const customColors = [
   { color: '#E6A23C', percentage: 100 },
 ];
 
-const toNumber = (value) => {
+const toNumber = (value: unknown) => {
   const number = Number.parseFloat(String(value ?? 0));
   return Number.isFinite(number) ? number : 0;
 };
@@ -41,7 +56,6 @@ const loadServerData = async () => {
     serverData.value = data;
   } catch (error) {
     console.error('加载数据失败:', error);
-    // 这里可以添加错误处理逻辑，如显示错误提示
   }
 };
 
@@ -165,110 +179,65 @@ onMounted(() => {
       </ElTable>
     </ElCard>
 
-    <!-- PHP 配置信息 -->
+    <!-- 环境配置 -->
     <ElCard shadow="hover" class="monitor-card mb-20">
       <template #header>
         <div class="card-header">
-          <span><i class="el-icon-document"></i> PHP 配置</span>
+          <span><i class="el-icon-document"></i> 环境配置</span>
         </div>
       </template>
 
       <ElDescriptions
+        v-if="serverData.environment?.length"
         :column="2"
         border
-        class="php-config"
-        v-if="serverData.php"
+        class="config-descriptions"
       >
         <ElDescriptionsItem
-          label="PHP版本"
-          label-class-name="php-label"
-          content-class-name="php-content"
+          v-for="item in serverData.environment"
+          :key="item.name"
+          :label="item.name"
+          :span="item.tags?.length ? 2 : 1"
+          label-class-name="config-label"
+          content-class-name="config-content"
         >
-          {{ serverData.php?.php_version }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem
-          label="操作系统"
-          label-class-name="php-label"
-          content-class-name="php-content"
-        >
-          {{ serverData.php?.os }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem
-          label="项目路径"
-          label-class-name="php-label"
-          content-class-name="php-content"
-        >
-          <div class="project-path">{{ serverData.php?.project_path }}</div>
-        </ElDescriptionsItem>
-        <ElDescriptionsItem
-          label="内存限制"
-          label-class-name="php-label"
-          content-class-name="php-content"
-        >
-          {{ serverData.php?.memory_limit }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem
-          label="最大执行时间"
-          label-class-name="php-label"
-          content-class-name="php-content"
-        >
-          {{
-            serverData.php?.max_execution_time === '0'
-              ? '无限制'
-              : `${serverData.php?.max_execution_time}秒`
-          }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem
-          label="错误报告"
-          label-class-name="php-label"
-          content-class-name="php-content"
-        >
-          {{ serverData.php?.error_reporting }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem
-          label="显示错误"
-          label-class-name="php-label"
-          content-class-name="php-content"
-        >
-          {{ serverData.php?.display_errors }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem
-          label="上传限制"
-          label-class-name="php-label"
-          content-class-name="php-content"
-        >
-          {{ serverData.php?.upload_max_filesize }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem
-          label="POST大小"
-          label-class-name="php-label"
-          content-class-name="php-content"
-        >
-          {{ serverData.php?.post_max_size }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem
-          label="扩展目录"
-          label-class-name="php-label"
-          content-class-name="php-content"
-        >
-          {{ serverData.php?.extension_dir }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem
-          label="已加载扩展"
-          :span="2"
-          label-class-name="php-label-full"
-          content-class-name="php-content-full"
-        >
-          <div class="extensions-container">
+          <div v-if="item.tags?.length" class="config-tags-container">
             <ElTag
-              v-for="ext in serverData.php?.loaded_extensions?.split(', ')"
-              :key="ext"
+              v-for="tag in item.tags"
+              :key="tag"
               size="small"
-              class="php-ext-tag"
+              class="config-tag"
             >
-              {{ ext }}
+              {{ tag }}
             </ElTag>
           </div>
+          <div v-else class="config-value">{{ item.value }}</div>
+        </ElDescriptionsItem>
+      </ElDescriptions>
+    </ElCard>
+
+    <!-- 动态配置 -->
+    <ElCard shadow="hover" class="monitor-card mb-20">
+      <template #header>
+        <div class="card-header">
+          <span><i class="el-icon-setting"></i> 动态配置</span>
+        </div>
+      </template>
+
+      <ElDescriptions
+        v-if="serverData.dynamic?.length"
+        :column="2"
+        border
+        class="config-descriptions"
+      >
+        <ElDescriptionsItem
+          v-for="item in serverData.dynamic"
+          :key="item.name"
+          :label="item.name"
+          label-class-name="config-label"
+          content-class-name="config-content"
+        >
+          <div class="config-value">{{ item.value }}</div>
         </ElDescriptionsItem>
       </ElDescriptions>
     </ElCard>
@@ -331,13 +300,13 @@ onMounted(() => {
     margin-top: 20px;
   }
 
-  .php-ext-tag {
+  .config-tag {
     margin-right: 5px;
     margin-bottom: 5px;
   }
 }
 
-.php-config {
+.config-descriptions {
   :deep(.el-descriptions__label) {
     min-width: 120px !important;
     word-break: normal;
@@ -348,7 +317,7 @@ onMounted(() => {
     word-break: break-all;
   }
 
-  .project-path {
+  .config-value {
     max-width: 500px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -356,7 +325,7 @@ onMounted(() => {
   }
 }
 
-.extensions-container {
+.config-tags-container {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -367,21 +336,13 @@ onMounted(() => {
   border-radius: 4px;
 }
 
-.php-label-full {
-  grid-column: 1 / span 2;
-}
-
-.php-content-full {
-  grid-column: 1 / span 2;
-}
-
 // 深色模式支持
 :deep(.dark) {
   :root {
     --art-main-bg-color: #141414;
   }
 
-  .extensions-container {
+  .config-tags-container {
     background: #232323;
   }
 }
