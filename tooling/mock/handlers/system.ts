@@ -494,7 +494,6 @@ const configRoutes: RouteDef[] = [
   {
     method: 'GET',
     pattern: '/system/config/code/:code',
-    public: true,
     handler: ({ params }: Ctx) => CONFIG_VALUES[params[0]] ?? null,
   },
   {
