@@ -334,8 +334,8 @@ export const useCrudSchema = (): CrudSchema => {
           },
           componentProps: {
             type: 'number',
-            min: 0,
-            max: 59,
+            min: 1,
+            max: 60,
             suffixIcon: () => $t('ops.crontab.form.suffix.second'), // 秒
           },
           formItemClass: 'col-span-4',

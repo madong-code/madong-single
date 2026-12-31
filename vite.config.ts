@@ -1,4 +1,11 @@
-import { existsSync, readFileSync, statSync, unlinkSync } from 'node:fs';
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+} from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 
 import ElementPlus from 'unplugin-element-plus/vite';
@@ -51,33 +58,21 @@ function isWatchPaused(): boolean {
   return false;
 }
 
-const ELEMENT_PLUS_STYLE_DEPS = [
-  'button',
-  'card',
-  'checkbox',
-  'checkbox-button',
-  'checkbox-group',
-  'config-provider',
-  'date-picker',
-  'divider',
-  'image',
-  'input',
-  'input-number',
-  'loading',
-  'message',
-  'notification',
-  'radio',
-  'radio-button',
-  'radio-group',
-  'segmented',
-  'select-v2',
-  'space',
-  'switch',
-  'table',
-  'time-picker',
-  'tree-select',
-  'upload',
-].map((component) => `element-plus/es/components/${component}/style/css`);
+const ELEMENT_PLUS_COMPONENTS_DIR = fileURLToPath(
+  new URL('node_modules/element-plus/es/components', import.meta.url),
+);
+// 预构建全部 Element Plus 组件样式：避免点击新菜单发现新依赖时 Vite 触发整页 reload
+const ELEMENT_PLUS_STYLE_DEPS = existsSync(ELEMENT_PLUS_COMPONENTS_DIR)
+  ? readdirSync(ELEMENT_PLUS_COMPONENTS_DIR, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() &&
+          existsSync(
+            join(ELEMENT_PLUS_COMPONENTS_DIR, entry.name, 'style/css.mjs'),
+          ),
+      )
+      .map((entry) => `element-plus/es/components/${entry.name}/style/css`)
+  : [];
 const VISUAL_FORM_UMD_PATH = fileURLToPath(
   new URL('lib/visual-form/designer.umd.js', import.meta.url),
 );
