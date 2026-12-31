@@ -71,9 +71,10 @@ lib/**/*.bak
 login.yaml
 scripts/
 
-# 插件前端为插件包安装产物，源码统一在 backend/plugin/*/resource 维护。
-# 不能忽略 src/plugin/*：Vite 8 的 import.meta.glob 会跳过被 .gitignore 忽略的文件，
-# 导致生产构建缺少插件页面映射（后端菜单 component 找不到组件）。
+# 插件前端为插件包安装产物（由后端插件包安装/同步生成），不做版本控制。
+# Vite 8 的 import.meta.glob 使用 tinyglobby 且不读取 .gitignore，
+# 运行时安装的插件页面仍可被正常扫描打包。
+src/plugin/*
 
 # 下载的 madong-single 模板仓库副本，不入库
 madong-single/
